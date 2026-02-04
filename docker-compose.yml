@@ -1,0 +1,29 @@
+﻿version: '3.8'
+
+services:
+  # Serviço do Node (WhatsApp)
+  whatsapp:
+    build: ./whatsapp-engine
+    volumes:
+      - ./whatsapp-engine:/app  # Sincroniza sua pasta local com o container (Hot Reload)
+      - /app/node_modules       # Evita sobescrever as dependências instaladas no container
+    ports:
+      - "3000:3000"             # Porta externa : Porta interna
+    environment:
+      - PORT=3000
+      - BACKEND_URL=http://backend:8000  # Endereço interno do Python
+
+  # Serviço do Python (AI Core)
+  backend:
+    build: ./backend-core
+    volumes:
+      - ./backend-core:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY} # Lê do seu arquivo .env
+
+# Cria uma rede interna para eles conversarem
+networks:
+  default:
+    driver: bridge
